@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>QuickLook.Plugin.PrivacyMode</RootNamespace>
+    <AssemblyName>QuickLook.Plugin.PrivacyMode</AssemblyName>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Version>1.0.0</Version>
+    <Authors>QL-Win</Authors>
+    <Company>QL-Win</Company>
+    <Product>QuickLook.Plugin.PrivacyMode</Product>
+    <Description>Privacy gate that takes over environment files before the QuickLook text viewer.</Description>
+    <Copyright>Copyright (c) 2026 QL-Win Contributors</Copyright>
+    <PackageLicenseExpression>0BSD</PackageLicenseExpression>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QuickLook.Common" Version="4.6.0">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Translations.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="QuickLook.Plugin.Metadata.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <Target Name="RejectPrivateCommon" AfterTargets="Build">
+    <Error Condition="Exists('$(OutputPath)QuickLook.Common.dll')"
+           Text="QuickLook.Common.dll must not be copied into the plugin output. The host already loads it." />
+  </Target>
+
+</Project>
