@@ -23,7 +23,7 @@ public sealed class Plugin : IViewer
 
     public bool CanHandle(string path)
     {
-        if (!EnvFiles.IsEnvironmentFile(path))
+        if (!EnvFiles.IsEnvironmentFile(path, FileNames()))
             return false;
 
         try
@@ -55,6 +55,20 @@ public sealed class Plugin : IViewer
     public void Cleanup()
     {
         // The notice never opens the file, so there is nothing to release.
+    }
+
+    private static string FileNames()
+    {
+        try
+        {
+            return SettingHelper.Get("FileNames", EnvFiles.DefaultFileNames, ConfigDomain)
+                ?? EnvFiles.DefaultFileNames;
+        }
+        catch (Exception)
+        {
+            // Keep the built-in names when settings cannot be read.
+            return EnvFiles.DefaultFileNames;
+        }
     }
 
     private static string SafeFileName(string path)

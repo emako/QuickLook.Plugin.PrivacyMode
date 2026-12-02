@@ -6,14 +6,29 @@ Its priority is higher than TextViewer. For an environment file, the preview sho
 
 ## File names
 
-Matching uses the file name only. The file contents are not read.
+Matching uses the file name only. The file contents are not read. A directory is left alone even when its name matches.
+
+Patterns come from `FileNames` in the plugin settings. `*` matches any text, including none, and matching ignores case. Separate patterns with `;`, `,`, or a new line. The value replaces the built-in list.
+
+When `FileNames` is missing, these patterns are used:
 
 - `.env`
 - `.env.*` (`.env.local`, `.env.production`, `.env.example`, and so on)
 - `.envrc`
 - `*.env` (`production.env`, and so on)
 
-A directory with one of these names is left alone.
+An empty `FileNames` matches nothing. Restart QuickLook after editing the file:
+
+`%APPDATA%\pooi.moe\QuickLook\QuickLook.Plugin.PrivacyMode.config`
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<Settings>
+  <FileNames>.env;.env.*;.envrc;*.env;*.pem;id_rsa</FileNames>
+</Settings>
+```
+
+A portable QuickLook keeps this file under `UserData\` next to the program.
 
 ## Priority
 
@@ -36,7 +51,7 @@ To leave the plugin off, set `Enabled` to `False` and restart QuickLook:
 </Settings>
 ```
 
-A portable QuickLook keeps this file under `UserData\` next to the program. The first preview of an environment file creates an empty `Settings` file when none exists. With the plugin disabled, these files go straight to TextViewer and their contents are shown.
+The first preview creates an empty `Settings` file when none exists. With the plugin disabled, matched files go straight to TextViewer and their contents are shown.
 
 ## Build and install
 
