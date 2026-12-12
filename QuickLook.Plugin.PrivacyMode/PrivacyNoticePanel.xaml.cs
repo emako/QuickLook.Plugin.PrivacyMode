@@ -1,71 +1,89 @@
 using QuickLook.Common.Helpers;
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
+using System.Text;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 
 namespace QuickLook.Plugin.PrivacyMode;
 
 public partial class PrivacyNoticePanel : UserControl
 {
-    private readonly Action _turnOff;
-    private bool _turnedOff;
+    private const long MaxBytes = 1024 * 1024;
 
-    public PrivacyNoticePanel(string path, Action turnOff)
+    private readonly string _original = string.Empty;
+    private readonly string _masked = string.Empty;
+    private bool _revealed;
+
+    public PrivacyNoticePanel(string path)
     {
-        _turnOff = turnOff ?? throw new ArgumentNullException(nameof(turnOff));
-
         InitializeComponent();
 
-        Heading.Text = Text("Privacy_Heading", "Privacy mode");
-        Message.Text = Text("Privacy_Message", "This file may contain private data. QuickLook will not show its contents.");
-        TurnOffButton.Content = Text("Privacy_TurnOff", "Turn off privacy mode");
+        try
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            if (stream.Length > MaxBytes)
+            {
+                ShowError(Text("Privacy_TooLarge", "This file is too large to preview safely."));
+                return;
+            }
 
-        var name = SafeFileName(path);
-        FileNameText.Text = name;
-        FileNameText.ToolTip = name;
-    }
+            using var reader = new StreamReader(stream, Encoding.UTF8, true);
+            _original = reader.ReadToEnd();
+            _masked = EnvMasker.MaskText(_original);
 
-    private void TurnOffButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (_turnedOff)
+            // Keep the same line count as the file itself.
+            if (!_original.EndsWith("\n") && _masked.EndsWith(Environment.NewLine))
+                _masked = _masked.Substring(0, _masked.Length - Environment.NewLine.Length);
+        }
+        catch (Exception)
+        {
+            // Never fall back to showing unmasked contents.
+            ShowError(Text("Privacy_ReadFailed", "Couldn't read this file."));
             return;
-
-        _turnedOff = true;
-        TurnOffButton.IsEnabled = false;
-
-        try
-        {
-            _turnOff();
-        }
-        catch (Exception)
-        {
-            // Keep the notice up so the click can be tried again.
         }
 
-        if (PresentationSource.FromVisual(this) != null)
-        {
-            _turnedOff = false;
-            TurnOffButton.IsEnabled = true;
-            Hint.Text = Text("Privacy_HandoffFailed", "Couldn't open this file in the text viewer.");
-            Hint.Visibility = Visibility.Visible;
-        }
+        Refresh();
     }
 
-    private static string SafeFileName(string path)
+    private void RevealButton_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrEmpty(path))
-            return string.Empty;
+        _revealed = !_revealed;
+        Refresh();
+    }
 
-        try
-        {
-            return Path.GetFileName(path);
-        }
-        catch (Exception)
-        {
-            return string.Empty;
-        }
+    private void Refresh()
+    {
+        Content_.Text = _revealed ? _original : _masked;
+        // An eye means "reveal". A crossed-out eye means "hide".
+        EyeSlash.Visibility = _revealed ? Visibility.Visible : Visibility.Collapsed;
+
+        var action = _revealed
+            ? Text("Privacy_Hide", "Hide values")
+            : Text("Privacy_Reveal", "Reveal values");
+        RevealButton.ToolTip = action;
+        AutomationProperties.SetName(RevealButton, action);
+
+        var count = Content_.Text.Split('\n').Length;
+        LineNumbers.Text = string.Join("\n", Enumerable.Range(1, count));
+    }
+
+    private void Content_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        // Ask the text box where its first line is, so the numbers stay level
+        // with the text whatever padding QuickLook's theme adds.
+        var first = Content_.GetRectFromCharacterIndex(0);
+        if (!first.IsEmpty)
+            Canvas.SetTop(LineNumbers, first.Top);
+    }
+
+    private void ShowError(string message)
+    {
+        Status.Text = message;
+        RevealButton.Visibility = Visibility.Collapsed;
     }
 
     private static string Text(string id, string failsafe)

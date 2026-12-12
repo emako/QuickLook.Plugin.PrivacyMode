@@ -3,15 +3,12 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-    Width="440"
-    HorizontalAlignment="Center"
-    VerticalAlignment="Center"
     Background="Transparent"
     Foreground="{DynamicResource WindowTextForeground}"
     SnapsToDevicePixels="True"
     UseLayoutRounding="True">
     <UserControl.Resources>
-        <Style x:Key="TurnOffButtonStyle" TargetType="Button">
+        <Style x:Key="RevealButtonStyle" TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource WindowTextForeground}" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="{DynamicResource WindowTextForeground}" />
@@ -55,49 +52,70 @@
             </Setter>
         </Style>
     </UserControl.Resources>
-    <StackPanel Margin="28,12">
-        <Viewbox
-            Width="44"
-            Height="44"
-            Margin="0,0,0,14"
-            HorizontalAlignment="Center">
-            <Path
-                x:Name="Shield"
-                Data="M12,2.2 L4.2,5.4 V11.6 C4.2,16.3 7.5,20.3 12,21.8 C16.5,20.3 19.8,16.3 19.8,11.6 V5.4 Z"
-                Fill="{DynamicResource WindowTextForeground}"
-                Stretch="Uniform" />
-        </Viewbox>
-        <TextBlock
-            x:Name="Heading"
-            Margin="0,0,0,8"
-            FontSize="20"
-            FontWeight="SemiBold"
-            TextAlignment="Center" />
-        <TextBlock
-            x:Name="Message"
-            Margin="0,0,0,8"
-            FontSize="14"
-            Foreground="{DynamicResource WindowTextForegroundAlternative}"
-            TextAlignment="Center"
-            TextWrapping="Wrap" />
-        <TextBlock
-            x:Name="FileNameText"
-            Margin="0,0,0,18"
-            FontSize="13"
-            TextAlignment="Center"
-            TextTrimming="CharacterEllipsis" />
+    <Grid Margin="8">
+        <DockPanel>
+            <!--  Line numbers. They follow the vertical scrolling of the text.  -->
+            <Canvas
+                Width="{Binding ActualWidth, ElementName=LineNumbers}"
+                Margin="0,0,3,0"
+                ClipToBounds="True"
+                DockPanel.Dock="Left">
+                <TextBlock
+                    x:Name="LineNumbers"
+                    FontFamily="Consolas"
+                    FontSize="14"
+                    Foreground="{DynamicResource WindowTextForegroundAlternative}"
+                    TextAlignment="Right" />
+            </Canvas>
+            <TextBox
+                x:Name="Content_"
+                Style="{x:Null}"
+                Padding="0"
+                ScrollViewer.ScrollChanged="Content_ScrollChanged"
+                shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                Background="Transparent"
+                BorderThickness="0"
+                FontFamily="Consolas"
+                FontSize="14"
+                Foreground="{DynamicResource WindowTextForeground}"
+                HorizontalScrollBarVisibility="Auto"
+                IsReadOnly="True"
+                VerticalScrollBarVisibility="Auto" />
+        </DockPanel>
+        <!--  Sits on top of the text, so it takes no row of its own.  -->
         <Button
-            x:Name="TurnOffButton"
-            HorizontalAlignment="Center"
-            Click="TurnOffButton_Click"
-            Style="{StaticResource TurnOffButtonStyle}" />
+            x:Name="RevealButton"
+            Click="RevealButton_Click"
+            Padding="10,7"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Margin="0,0,20,0"
+            Style="{StaticResource RevealButtonStyle}">
+            <Viewbox Width="22" Height="18">
+                <Canvas Width="24" Height="24">
+                    <!--  Eye  -->
+                    <Path
+                        Data="M2,12 C4.5,7 8,4.5 12,4.5 C16,4.5 19.5,7 22,12 C19.5,17 16,19.5 12,19.5 C8,19.5 4.5,17 2,12 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z"
+                        Stroke="{DynamicResource WindowTextForeground}"
+                        StrokeThickness="1.8" />
+                    <!--  Slash, shown only for "eye off"  -->
+                    <Path
+                        x:Name="EyeSlash"
+                        Data="M4,3 L20,21"
+                        Stroke="{DynamicResource WindowTextForeground}"
+                        StrokeEndLineCap="Round"
+                        StrokeStartLineCap="Round"
+                        StrokeThickness="1.8"
+                        Visibility="Collapsed" />
+                </Canvas>
+            </Viewbox>
+        </Button>
+        <!--  Only used for error messages.  -->
         <TextBlock
-            x:Name="Hint"
-            Margin="0,12,0,0"
-            FontSize="12"
-            Foreground="{DynamicResource WindowTextForegroundAlternative}"
-            TextAlignment="Center"
-            TextWrapping="Wrap"
-            Visibility="Collapsed" />
-    </StackPanel>
+            x:Name="Status"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            FontSize="14"
+            TextWrapping="Wrap" />
+    </Grid>
 </UserControl>

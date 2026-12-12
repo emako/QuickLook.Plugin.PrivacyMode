@@ -9,7 +9,6 @@ namespace QuickLook.Plugin.PrivacyMode;
 public sealed class Plugin : IViewer
 {
     private const string ConfigDomain = "QuickLook.Plugin.PrivacyMode";
-    private const string TextViewerPlugin = "QuickLook.Plugin.TextViewer";
 
     /// <summary>
     /// TextViewer is -5 and accepts every text file. Stay above it, and above
@@ -39,22 +38,20 @@ public sealed class Plugin : IViewer
 
     public void Prepare(string path, ContextObject context)
     {
-        // Compact card. The text viewer size is applied only after the handoff.
-        context.PreferredSize = new Size(480, 360);
+        context.PreferredSize = new Size(800, 600);
         context.Title = SafeFileName(path);
     }
 
     public void View(string path, ContextObject context)
     {
-        context.ViewerContent = new PrivacyNoticePanel(path, () =>
-            PluginHelper.InvokePluginPreview(TextViewerPlugin, path));
+        context.ViewerContent = new PrivacyNoticePanel(path);
         context.Title = SafeFileName(path);
         context.IsBusy = false;
     }
 
     public void Cleanup()
     {
-        // The notice never opens the file, so there is nothing to release.
+        // The file is closed as soon as it has been read, so there is nothing to release.
     }
 
     private static string FileNames()
