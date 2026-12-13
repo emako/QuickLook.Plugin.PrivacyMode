@@ -20,6 +20,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="QuickLook.Plugin.PrivacyMode.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="QuickLook.Common" Version="4.6.0">
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>

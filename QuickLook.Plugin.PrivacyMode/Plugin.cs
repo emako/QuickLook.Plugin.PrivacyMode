@@ -44,7 +44,14 @@ public sealed class Plugin : IViewer
 
     public void View(string path, ContextObject context)
     {
-        context.ViewerContent = new PrivacyNoticePanel(path);
+        context.ViewerContent = new PrivacyNoticePanel(path, () =>
+        {
+            var plugin = ViewerChoice.ChooseFromHost(path);
+            if (string.IsNullOrEmpty(plugin))
+                throw new InvalidOperationException("No other QuickLook viewer accepted this file.");
+
+            PluginHelper.InvokePluginPreview(plugin, path);
+        });
         context.Title = SafeFileName(path);
         context.IsBusy = false;
     }

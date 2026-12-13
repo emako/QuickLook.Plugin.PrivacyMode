@@ -36,6 +36,14 @@ A portable QuickLook keeps this file under `UserData\` next to the program.
 
 `Priority` is `1`. TextViewer is `-5` and accepts every text file. `1` is also above the usual `0`, so environment files reach this plugin first. A plugin that deliberately uses a higher priority can still take the file.
 
+## After turning it off
+
+**Turn off privacy mode** walks the loaded plugins in priority order, skips this plugin, and calls `CanHandle` until one accepts the file. It then calls `PluginHelper.InvokePluginPreview` with that plugin's assembly name. The host opens the named plugin directly. A normal match would land here again, because this plugin's priority stays higher and `CanHandle` still returns true.
+
+For the built-in names this is usually TextViewer. A pattern such as `*.png` or `*.html` goes to the image or HTML viewer when that plugin is installed and accepts the file. If no other plugin accepts it, the masked preview stays up.
+
+That applies to the current preview only. Closing the window, or moving to another file and back, starts masked again. Looking at one file during a screen share does not leave later environment files visible.
+
 ## Turning the plugin off
 
 To leave the plugin off, set `Enabled` to `False` and restart QuickLook:
@@ -49,7 +57,7 @@ To leave the plugin off, set `Enabled` to `False` and restart QuickLook:
 </Settings>
 ```
 
-The first preview creates an empty `Settings` file when none exists. With the plugin disabled, matched files go straight to TextViewer and their contents are shown.
+The first preview creates an empty `Settings` file when none exists. With the plugin disabled, matched files go straight to the viewer QuickLook would normally use.
 
 ## Build and install
 

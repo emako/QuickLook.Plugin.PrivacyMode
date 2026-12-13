@@ -14,13 +14,18 @@ public partial class PrivacyNoticePanel : UserControl
 {
     private const long MaxBytes = 1024 * 1024;
 
+    private readonly Action _turnOff;
     private readonly string _original = string.Empty;
     private readonly string _masked = string.Empty;
     private bool _revealed;
+    private bool _turnedOff;
 
-    public PrivacyNoticePanel(string path)
+    public PrivacyNoticePanel(string path, Action turnOff)
     {
+        _turnOff = turnOff ?? throw new ArgumentNullException(nameof(turnOff));
+
         InitializeComponent();
+        TurnOffButton.Content = Text("Privacy_TurnOff", "Turn off privacy mode");
 
         try
         {
@@ -44,6 +49,32 @@ public partial class PrivacyNoticePanel : UserControl
         }
 
         Refresh();
+    }
+
+    private void TurnOffButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_turnedOff)
+            return;
+
+        _turnedOff = true;
+        TurnOffButton.IsEnabled = false;
+
+        try
+        {
+            _turnOff();
+        }
+        catch (Exception)
+        {
+            // Keep the preview up so the click can be tried again.
+        }
+
+        if (PresentationSource.FromVisual(this) != null)
+        {
+            _turnedOff = false;
+            TurnOffButton.IsEnabled = true;
+            Hint.Text = Text("Privacy_HandoffFailed", "Couldn't open this file in another viewer.");
+            Hint.Visibility = Visibility.Visible;
+        }
     }
 
     private void RevealButton_Click(object sender, RoutedEventArgs e)

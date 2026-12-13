@@ -4,7 +4,7 @@ using System.IO;
 namespace QuickLook.Plugin.PrivacyMode;
 
 /// <summary>
-/// Filename rules for the files this plugin takes from TextViewer.
+/// Filename rules for the files this plugin claims ahead of other viewers.
 /// Patterns are matched against the file name only. The file is never opened here.
 /// </summary>
 public static class EnvFiles

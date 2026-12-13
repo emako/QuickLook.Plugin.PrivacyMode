@@ -57,12 +57,32 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <TextBlock
-            x:Name="Banner"
-            Grid.Row="0"
-            Margin="0,0,0,6"
-            FontSize="13"
-            Foreground="{DynamicResource WindowTextForegroundAlternative}" />
+        <StackPanel Grid.Row="0" Margin="0,0,0,6">
+            <DockPanel LastChildFill="True">
+                <Button
+                    x:Name="TurnOffButton"
+                    MinHeight="0"
+                    Padding="12,4"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Click="TurnOffButton_Click"
+                    DockPanel.Dock="Right"
+                    FontSize="12"
+                    Style="{StaticResource RevealButtonStyle}" />
+                <TextBlock
+                    x:Name="Banner"
+                    VerticalAlignment="Center"
+                    FontSize="13"
+                    Foreground="{DynamicResource WindowTextForegroundAlternative}" />
+            </DockPanel>
+            <TextBlock
+                x:Name="Hint"
+                Margin="0,6,0,0"
+                FontSize="12"
+                Foreground="{DynamicResource WindowTextForegroundAlternative}"
+                TextWrapping="Wrap"
+                Visibility="Collapsed" />
+        </StackPanel>
         <Grid Grid.Row="1">
         <DockPanel>
             <!--  Line numbers. They follow the vertical scrolling of the text.  -->
