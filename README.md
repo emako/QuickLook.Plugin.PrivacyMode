@@ -2,9 +2,9 @@
 
 A separate QuickLook privacy-mode plugin. It replaces the approach of masking `.env` values inside TextViewer ([QuickLook#2070](https://github.com/QL-Win/QuickLook/pull/2070)).
 
-Its priority is higher than TextViewer. For an environment file, the preview keeps variable names and comments readable and replaces each value with `••••••••`. Press **Reveal values** to see the original text. The next preview starts masked again.
+Its priority is higher than TextViewer. For an environment file, the preview keeps variable names and comments readable and replaces each value with a fixed `********`, so the length of a value is not shown. A line above the text says whether values are hidden. Press **Reveal values** to see the original text. The next preview starts masked again.
 
-Lines that are not clearly safe (shell commands, multi-line values, private key blocks) are hidden completely. Ordinary comments stay visible, so a secret written as plain text in a comment is shown. Files over 1 MB are not previewed.
+Lines that are not clearly safe (shell commands, `$(...)`, quoted multi-line values, heredocs, private key blocks) are hidden completely. Ordinary comments stay visible, so a secret written as plain text in a comment is shown. Files over 1 MB are not previewed.
 
 ## File names
 

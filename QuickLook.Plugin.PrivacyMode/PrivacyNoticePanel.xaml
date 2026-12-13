@@ -53,6 +53,17 @@
         </Style>
     </UserControl.Resources>
     <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock
+            x:Name="Banner"
+            Grid.Row="0"
+            Margin="0,0,0,6"
+            FontSize="13"
+            Foreground="{DynamicResource WindowTextForegroundAlternative}" />
+        <Grid Grid.Row="1">
         <DockPanel>
             <!--  Line numbers. They follow the vertical scrolling of the text.  -->
             <Canvas
@@ -117,5 +128,6 @@
             VerticalAlignment="Center"
             FontSize="14"
             TextWrapping="Wrap" />
+        </Grid>
     </Grid>
 </UserControl>
