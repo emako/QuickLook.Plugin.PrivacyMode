@@ -14,22 +14,116 @@ public partial class PrivacyNoticePanel : UserControl
 {
     private const long MaxBytes = 1024 * 1024;
 
+    private readonly string _path;
     private readonly Action _turnOff;
-    private readonly string _original = string.Empty;
-    private readonly string _masked = string.Empty;
+    private readonly Action _rememberFiltered;
+    private readonly Action _expand;
+    private string _original = string.Empty;
+    private string _masked = string.Empty;
     private bool _revealed;
     private bool _turnedOff;
+    private bool _loaded;
 
-    public PrivacyNoticePanel(string path, Action turnOff)
+    public PrivacyNoticePanel(string path, Action turnOff, bool startFiltered, Action rememberFiltered, Action expand)
     {
+        _path = path;
         _turnOff = turnOff ?? throw new ArgumentNullException(nameof(turnOff));
+        _rememberFiltered = rememberFiltered ?? throw new ArgumentNullException(nameof(rememberFiltered));
+        _expand = expand ?? throw new ArgumentNullException(nameof(expand));
 
         InitializeComponent();
-        TurnOffButton.Content = Text("Privacy_TurnOff", "Turn off privacy mode");
+
+        Heading.Text = Text("Privacy_Heading", "Privacy mode");
+        Message.Text = Text("Privacy_Message", "This file may contain private data. QuickLook will not show its contents.");
+        TryFilterButton.Content = Text("Privacy_TryFilter", "Try filtered preview");
+        RememberCheck.Content = Text("Privacy_RememberFiltered", "Remember, and filter next time");
+        var turnOffText = Text("Privacy_TurnOff", "Turn off privacy mode");
+        LockTurnOffButton.Content = turnOffText;
+        FilteredTurnOffButton.Content = turnOffText;
+
+        var name = SafeFileName(path);
+        FileNameText.Text = name;
+        FileNameText.ToolTip = name;
+
+        if (startFiltered)
+            ShowFiltered(resize: false);
+    }
+
+    private void TryFilterButton_Click(object sender, RoutedEventArgs e)
+    {
+        var saveFailed = false;
+        if (RememberCheck.IsChecked == true)
+        {
+            try
+            {
+                _rememberFiltered();
+            }
+            catch (Exception)
+            {
+                // Still show the filtered preview. The choice can be saved again next time.
+                saveFailed = true;
+            }
+        }
+
+        ShowFiltered(resize: true);
+
+        if (saveFailed)
+            ShowHint(Text("Privacy_SaveFailed", "Couldn't save this choice."));
+    }
+
+    private void TurnOffButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_turnedOff)
+            return;
+
+        _turnedOff = true;
+        LockTurnOffButton.IsEnabled = false;
+        FilteredTurnOffButton.IsEnabled = false;
 
         try
         {
-            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            _turnOff();
+        }
+        catch (Exception)
+        {
+            // Keep the preview up so the click can be tried again.
+        }
+
+        if (PresentationSource.FromVisual(this) != null)
+        {
+            _turnedOff = false;
+            LockTurnOffButton.IsEnabled = true;
+            FilteredTurnOffButton.IsEnabled = true;
+            ShowHint(Text("Privacy_HandoffFailed", "Couldn't open this file in another viewer."));
+        }
+    }
+
+    private void RevealButton_Click(object sender, RoutedEventArgs e)
+    {
+        _revealed = !_revealed;
+        Refresh();
+    }
+
+    private void ShowFiltered(bool resize)
+    {
+        if (resize)
+            _expand();
+
+        LockView.Visibility = Visibility.Collapsed;
+        FilteredView.Visibility = Visibility.Visible;
+
+        if (_loaded)
+            return;
+
+        _loaded = true;
+        LoadFile();
+    }
+
+    private void LoadFile()
+    {
+        try
+        {
+            using var stream = new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             if (stream.Length > MaxBytes)
             {
                 ShowError(Text("Privacy_TooLarge", "This file is too large to preview safely."));
@@ -48,38 +142,6 @@ public partial class PrivacyNoticePanel : UserControl
             return;
         }
 
-        Refresh();
-    }
-
-    private void TurnOffButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (_turnedOff)
-            return;
-
-        _turnedOff = true;
-        TurnOffButton.IsEnabled = false;
-
-        try
-        {
-            _turnOff();
-        }
-        catch (Exception)
-        {
-            // Keep the preview up so the click can be tried again.
-        }
-
-        if (PresentationSource.FromVisual(this) != null)
-        {
-            _turnedOff = false;
-            TurnOffButton.IsEnabled = true;
-            Hint.Text = Text("Privacy_HandoffFailed", "Couldn't open this file in another viewer.");
-            Hint.Visibility = Visibility.Visible;
-        }
-    }
-
-    private void RevealButton_Click(object sender, RoutedEventArgs e)
-    {
-        _revealed = !_revealed;
         Refresh();
     }
 
@@ -119,6 +181,13 @@ public partial class PrivacyNoticePanel : UserControl
         RevealButton.Visibility = Visibility.Collapsed;
     }
 
+    private void ShowHint(string message)
+    {
+        var hint = FilteredView.Visibility == Visibility.Visible ? FilteredHint : LockHint;
+        hint.Text = message;
+        hint.Visibility = Visibility.Visible;
+    }
+
     private static string TrimOneTrailingNewline(string text)
     {
         if (text.EndsWith("\r\n", StringComparison.Ordinal))
@@ -126,6 +195,21 @@ public partial class PrivacyNoticePanel : UserControl
         if (text.EndsWith("\n", StringComparison.Ordinal) || text.EndsWith("\r", StringComparison.Ordinal))
             return text.Substring(0, text.Length - 1);
         return text;
+    }
+
+    private static string SafeFileName(string path)
+    {
+        if (string.IsNullOrEmpty(path))
+            return string.Empty;
+
+        try
+        {
+            return Path.GetFileName(path);
+        }
+        catch (Exception)
+        {
+            return string.Empty;
+        }
     }
 
     private static string Text(string id, string failsafe)

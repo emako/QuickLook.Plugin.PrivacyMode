@@ -7,147 +7,166 @@
     Foreground="{DynamicResource WindowTextForeground}"
     SnapsToDevicePixels="True"
     UseLayoutRounding="True">
-    <UserControl.Resources>
-        <Style x:Key="RevealButtonStyle" TargetType="Button">
-            <Setter Property="Foreground" Value="{DynamicResource WindowTextForeground}" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="{DynamicResource WindowTextForeground}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="18,8" />
-            <Setter Property="MinHeight" Value="34" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Focusable" Value="True" />
-            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border
-                            x:Name="Border"
-                            Padding="{TemplateBinding Padding}"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4"
-                            SnapsToDevicePixels="True">
-                            <ContentPresenter
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                RecognizesAccessKey="True" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource CaptionButtonHoverBackground}" />
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource CaptionButtonPressBackground}" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.45" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </UserControl.Resources>
-    <Grid Margin="8">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-        <StackPanel Grid.Row="0" Margin="0,0,0,6">
-            <DockPanel LastChildFill="True">
-                <Button
-                    x:Name="TurnOffButton"
-                    MinHeight="0"
-                    Padding="12,4"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    Click="TurnOffButton_Click"
-                    DockPanel.Dock="Right"
-                    FontSize="12"
-                    Style="{StaticResource RevealButtonStyle}" />
+    <Grid>
+        <Grid x:Name="LockView">
+            <StackPanel
+                MaxWidth="440"
+                Margin="28,12"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+                <Viewbox
+                    Width="44"
+                    Height="44"
+                    Margin="0,0,0,14"
+                    HorizontalAlignment="Center">
+                    <Path
+                        Data="M12,2.2 L4.2,5.4 V11.6 C4.2,16.3 7.5,20.3 12,21.8 C16.5,20.3 19.8,16.3 19.8,11.6 V5.4 Z"
+                        Fill="{DynamicResource WindowTextForeground}"
+                        Stretch="Uniform" />
+                </Viewbox>
                 <TextBlock
-                    x:Name="Banner"
-                    VerticalAlignment="Center"
-                    FontSize="13"
-                    Foreground="{DynamicResource WindowTextForegroundAlternative}" />
-            </DockPanel>
-            <TextBlock
-                x:Name="Hint"
-                Margin="0,6,0,0"
-                FontSize="12"
-                Foreground="{DynamicResource WindowTextForegroundAlternative}"
-                TextWrapping="Wrap"
-                Visibility="Collapsed" />
-        </StackPanel>
-        <Grid Grid.Row="1">
-        <DockPanel>
-            <!--  Line numbers. They follow the vertical scrolling of the text.  -->
-            <Canvas
-                Width="{Binding ActualWidth, ElementName=LineNumbers}"
-                Margin="0,0,3,0"
-                ClipToBounds="True"
-                DockPanel.Dock="Left">
+                    x:Name="Heading"
+                    Margin="0,0,0,8"
+                    FontSize="20"
+                    FontWeight="SemiBold"
+                    TextAlignment="Center" />
                 <TextBlock
-                    x:Name="LineNumbers"
-                    FontFamily="Consolas"
+                    x:Name="Message"
+                    Margin="0,0,0,8"
                     FontSize="14"
                     Foreground="{DynamicResource WindowTextForegroundAlternative}"
-                    TextAlignment="Right" />
-            </Canvas>
-            <TextBox
-                x:Name="Content_"
-                Style="{x:Null}"
-                Padding="0"
-                ScrollViewer.ScrollChanged="Content_ScrollChanged"
-                shell:WindowChrome.IsHitTestVisibleInChrome="True"
-                Background="Transparent"
-                BorderThickness="0"
-                FontFamily="Consolas"
-                FontSize="14"
-                Foreground="{DynamicResource WindowTextForeground}"
-                HorizontalScrollBarVisibility="Auto"
-                IsReadOnly="True"
-                VerticalScrollBarVisibility="Auto" />
-        </DockPanel>
-        <!--  Sits on top of the text, so it takes no row of its own.  -->
-        <Button
-            x:Name="RevealButton"
-            Click="RevealButton_Click"
-            Padding="10,7"
-            HorizontalAlignment="Right"
-            VerticalAlignment="Top"
-            Margin="0,0,20,0"
-            Style="{StaticResource RevealButtonStyle}">
-            <Viewbox Width="22" Height="18">
-                <Canvas Width="24" Height="24">
-                    <!--  Eye  -->
-                    <Path
-                        Data="M2,12 C4.5,7 8,4.5 12,4.5 C16,4.5 19.5,7 22,12 C19.5,17 16,19.5 12,19.5 C8,19.5 4.5,17 2,12 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z"
-                        Stroke="{DynamicResource WindowTextForeground}"
-                        StrokeThickness="1.8" />
-                    <!--  Slash, shown only for "eye off"  -->
-                    <Path
-                        x:Name="EyeSlash"
-                        Data="M4,3 L20,21"
-                        Stroke="{DynamicResource WindowTextForeground}"
-                        StrokeEndLineCap="Round"
-                        StrokeStartLineCap="Round"
-                        StrokeThickness="1.8"
-                        Visibility="Collapsed" />
-                </Canvas>
-            </Viewbox>
-        </Button>
-        <!--  Only used for error messages.  -->
-        <TextBlock
-            x:Name="Status"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            FontSize="14"
-            TextWrapping="Wrap" />
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="FileNameText"
+                    Margin="0,0,0,18"
+                    FontSize="13"
+                    TextAlignment="Center"
+                    TextTrimming="CharacterEllipsis" />
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal">
+                    <Button
+                        x:Name="TryFilterButton"
+                        Click="TryFilterButton_Click"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                    <Button
+                        x:Name="LockTurnOffButton"
+                        Margin="8,0,0,0"
+                        Click="TurnOffButton_Click"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                </StackPanel>
+                <CheckBox
+                    x:Name="RememberCheck"
+                    Margin="0,10,0,0"
+                    HorizontalAlignment="Center"
+                    Cursor="Hand"
+                    Focusable="True"
+                    Foreground="{DynamicResource WindowTextForeground}"
+                    shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                <TextBlock
+                    x:Name="LockHint"
+                    Margin="0,12,0,0"
+                    FontSize="12"
+                    Foreground="{DynamicResource WindowTextForegroundAlternative}"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+            </StackPanel>
+        </Grid>
+        <Grid x:Name="FilteredView" Margin="8" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Margin="0,0,0,6">
+                <DockPanel LastChildFill="True">
+                    <Button
+                        x:Name="FilteredTurnOffButton"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Click="TurnOffButton_Click"
+                        DockPanel.Dock="Right"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                    <TextBlock
+                        x:Name="Banner"
+                        VerticalAlignment="Center"
+                        FontSize="13"
+                        Foreground="{DynamicResource WindowTextForegroundAlternative}" />
+                </DockPanel>
+                <TextBlock
+                    x:Name="FilteredHint"
+                    Margin="0,6,0,0"
+                    FontSize="12"
+                    Foreground="{DynamicResource WindowTextForegroundAlternative}"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+            </StackPanel>
+            <Grid Grid.Row="1">
+                <DockPanel>
+                    <!--  Line numbers. They follow the vertical scrolling of the text.  -->
+                    <Canvas
+                        Width="{Binding ActualWidth, ElementName=LineNumbers}"
+                        Margin="0,0,3,0"
+                        ClipToBounds="True"
+                        DockPanel.Dock="Left">
+                        <TextBlock
+                            x:Name="LineNumbers"
+                            FontFamily="Consolas"
+                            FontSize="14"
+                            Foreground="#FF808080"
+                            TextAlignment="Right" />
+                    </Canvas>
+                    <TextBox
+                        x:Name="Content_"
+                        Style="{x:Null}"
+                        Padding="0"
+                        ScrollViewer.ScrollChanged="Content_ScrollChanged"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        FontFamily="Consolas"
+                        FontSize="14"
+                        Foreground="{DynamicResource WindowTextForeground}"
+                        HorizontalScrollBarVisibility="Auto"
+                        IsReadOnly="True"
+                        VerticalScrollBarVisibility="Auto" />
+                </DockPanel>
+                <!--  Sits on top of the text, so it takes no row of its own.  -->
+                <Button
+                    x:Name="RevealButton"
+                    Click="RevealButton_Click"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,0,20,0"
+                    shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Viewbox Width="22" Height="18">
+                        <Canvas Width="24" Height="24">
+                            <!--  Eye  -->
+                            <Path
+                                Data="M2,12 C4.5,7 8,4.5 12,4.5 C16,4.5 19.5,7 22,12 C19.5,17 16,19.5 12,19.5 C8,19.5 4.5,17 2,12 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z"
+                                Stroke="{DynamicResource WindowTextForeground}"
+                                StrokeThickness="1.8" />
+                            <!--  Slash, shown only for "eye off"  -->
+                            <Path
+                                x:Name="EyeSlash"
+                                Data="M4,3 L20,21"
+                                Stroke="{DynamicResource WindowTextForeground}"
+                                StrokeEndLineCap="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeThickness="1.8"
+                                Visibility="Collapsed" />
+                        </Canvas>
+                    </Viewbox>
+                </Button>
+                <!--  Only used for error messages.  -->
+                <TextBlock
+                    x:Name="Status"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="14"
+                    TextWrapping="Wrap" />
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>

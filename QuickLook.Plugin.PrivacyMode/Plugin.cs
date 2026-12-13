@@ -9,6 +9,10 @@ namespace QuickLook.Plugin.PrivacyMode;
 public sealed class Plugin : IViewer
 {
     private const string ConfigDomain = "QuickLook.Plugin.PrivacyMode";
+    private const string ShowFilteredKey = "ShowFiltered";
+
+    private static readonly Size LockSize = new Size(520, 460);
+    private static readonly Size FilteredSize = new Size(800, 600);
 
     /// <summary>
     /// TextViewer is -5 and accepts every text file. Stay above it, and above
@@ -38,27 +42,46 @@ public sealed class Plugin : IViewer
 
     public void Prepare(string path, ContextObject context)
     {
-        context.PreferredSize = new Size(800, 600);
+        // The lock is a compact card. A saved filtered preview uses the text size.
+        context.PreferredSize = FilteredPreviewSaved() ? FilteredSize : LockSize;
         context.Title = SafeFileName(path);
     }
 
     public void View(string path, ContextObject context)
     {
-        context.ViewerContent = new PrivacyNoticePanel(path, () =>
-        {
-            var plugin = ViewerChoice.ChooseFromHost(path);
-            if (string.IsNullOrEmpty(plugin))
-                throw new InvalidOperationException("No other QuickLook viewer accepted this file.");
+        context.ViewerContent = new PrivacyNoticePanel(
+            path,
+            () =>
+            {
+                var plugin = ViewerChoice.ChooseFromHost(path);
+                if (string.IsNullOrEmpty(plugin))
+                    throw new InvalidOperationException("No other QuickLook viewer accepted this file.");
 
-            PluginHelper.InvokePluginPreview(plugin, path);
-        });
+                PluginHelper.InvokePluginPreview(plugin, path);
+            },
+            FilteredPreviewSaved(),
+            () => SettingHelper.Set(ShowFilteredKey, true, ConfigDomain),
+            () => context.PreferredSize = FilteredSize);
         context.Title = SafeFileName(path);
         context.IsBusy = false;
     }
 
     public void Cleanup()
     {
-        // The file is closed as soon as it has been read, so there is nothing to release.
+        // The lock does not open the file. A filtered preview closes it as soon as it has been read.
+    }
+
+    private static bool FilteredPreviewSaved()
+    {
+        try
+        {
+            return SettingHelper.Get(ShowFilteredKey, false, ConfigDomain);
+        }
+        catch (Exception)
+        {
+            // Stay on the lock when the saved choice cannot be read.
+            return false;
+        }
     }
 
     private static string FileNames()

@@ -9,11 +9,11 @@
     <RootNamespace>QuickLook.Plugin.PrivacyMode</RootNamespace>
     <AssemblyName>QuickLook.Plugin.PrivacyMode</AssemblyName>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <Version>2.0.0</Version>
+    <Version>2.1.0</Version>
     <Authors>QL-Win</Authors>
     <Company>QL-Win</Company>
     <Product>QuickLook.Plugin.PrivacyMode</Product>
-    <Description>Previews environment files with masked values.</Description>
+    <Description>Shows a privacy lock for environment files, with an optional saved filtered preview.</Description>
     <Copyright>Copyright (c) 2026 QL-Win Contributors</Copyright>
     <PackageLicenseExpression>0BSD</PackageLicenseExpression>
     <PlatformTarget>AnyCPU</PlatformTarget>
